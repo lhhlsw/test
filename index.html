@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기관 이용 현황 분석 대시보드</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#68758a;--line:#e7ecf3;--blue:#3568d4;--teal:#159b8b;--purple:#8466d8;--orange:#e79a43;--shadow:0 8px 28px rgba(30,50,90,.07)}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#152b55,#2859a8);color:white;padding:34px max(22px,calc((100% - 1240px)/2)) 30px}
+header .eyebrow{font-size:12px;letter-spacing:.13em;opacity:.78;font-weight:700} h1{margin:9px 0 8px;font-size:clamp(25px,4vw,36px)} header p{margin:0;color:#dbe7ff;font-size:14px}
+main{max-width:1240px;margin:24px auto;padding:0 20px 50px} .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:18px}
+.pill{background:#e8efff;color:#2859a8;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap} button{border:1px solid #d6deea;background:#fff;padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:650;color:#34415a} button.primary{background:var(--blue);color:white;border-color:var(--blue)} button:hover{filter:brightness(.97)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px} .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow)}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:650} .kpi-value{font-size:29px;font-weight:800;letter-spacing:-.04em;margin:8px 0 3px} .kpi-note{font-size:11px;color:var(--muted)}
+.section-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px;margin-bottom:15px} .section-title{font-size:16px;font-weight:800;margin:0 0 4px} .section-sub{font-size:12px;color:var(--muted);margin:0 0 15px}
+.chart{width:100%;height:280px;display:block} .chart-wrap{position:relative} .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px} .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.insights{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} .insight{border:1px solid var(--line);border-radius:11px;padding:13px;background:#fbfcff} .insight b{display:block;font-size:13px;margin-bottom:5px} .insight p{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
+.notice{border:1px solid #f0d9ad;background:#fff9ed;color:#80551d;padding:13px 15px;border-radius:12px;font-size:12px;line-height:1.6;margin-bottom:16px}
+.table-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px} input{padding:10px 12px;border:1px solid #dce3ed;border-radius:9px;min-width:220px;font:inherit}
+.table-scroll{overflow:auto} table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px} th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right} th{background:#f8faff;color:#59667c;font-size:11px;cursor:pointer} th:first-child,td:first-child{text-align:left} tbody tr:hover{background:#f8faff} .muted{color:var(--muted)} .tag{display:inline-block;padding:4px 8px;background:#eef3ff;color:#365ca6;border-radius:7px;font-size:11px;font-weight:700}
+footer{text-align:center;color:#8a95a7;font-size:11px;margin-top:22px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.section-grid{grid-template-columns:1fr}}
+@media(max-width:520px){main{padding:0 12px 35px}header{padding:26px 18px}.grid{gap:9px}.card{padding:14px}.kpi-value{font-size:24px}.insights{grid-template-columns:1fr}}
+@media print{body{background:white}header{padding:20px;background:#234b8d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;margin:12px auto}.actions, input{display:none!important}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">DATA INSIGHT · 기관 운영 분석</div><h1>기관 이용 현황 분석 대시보드</h1><p>2025년 1월 기준 · 기관별 이용자수, 일평균이용, 만족도 현황</p></header>
+<main>
+<div class="toolbar"><div><span class="pill">분석 대상 61개 기관</span> <span class="pill">원본 파일 기반</span></div><div class="actions"><button onclick="window.print()">인쇄 / PDF 저장</button><button class="primary" onclick="downloadCSV()">분석 데이터 CSV 다운로드</button></div></div>
+<div class="notice"><b>분석 범위 안내</b>　현재 업로드된 자료는 2025년 1월 단일 월의 61개 기관 데이터입니다. 따라서 월별 추세, 전월 대비 증감, 전년 동월 비교는 계산하지 않았습니다. 이용자수 3건, 만족도 1건은 결측값으로 평균 계산에서 제외했습니다.</div>
+<section class="grid">
+ <div class="card"><div class="kpi-label">기관 수</div><div class="kpi-value">61</div><div class="kpi-note">기관코드 기준 · 중복 없음</div></div>
+ <div class="card"><div class="kpi-label">평균 이용자수</div><div class="kpi-value">53.6<small style="font-size:14px"> 명</small></div><div class="kpi-note">유효 데이터 58개 · 중앙값 51.5명</div></div>
+ <div class="card"><div class="kpi-label">평균 일평균이용</div><div class="kpi-value">37.1</div><div class="kpi-note">유효 데이터 61개 · 중앙값 35.1</div></div>
+ <div class="card"><div class="kpi-label">평균 만족도</div><div class="kpi-value">4.14<small style="font-size:14px"> 점</small></div><div class="kpi-note">유효 데이터 60개 · 중앙값 4.15점</div></div>
+</section>
+<section class="section-grid">
+ <div class="card"><h2 class="section-title">기관별 이용자수 상위 10개</h2><p class="section-sub">이용자수가 많은 기관 순 · 결측값 제외</p><div class="chart-wrap"><canvas id="topChart" class="chart"></canvas></div></div>
+ <div class="card"><h2 class="section-title">만족도 분포</h2><p class="section-sub">만족도 점수 구간별 기관 수</p><div class="chart-wrap"><canvas id="satChart" class="chart"></canvas></div></div>
+</section>
+<section class="section-grid">
+ <div class="card"><h2 class="section-title">이용자수와 일평균이용 관계</h2><p class="section-sub">기관별 산점도 · 점 하나가 기관 하나를 의미</p><canvas id="scatterChart" class="chart"></canvas><div class="legend"><span><i class="dot" style="background:#3568d4"></i>기관별 관측값</span></div></div>
+ <div class="card"><h2 class="section-title">핵심 분석 결과</h2><p class="section-sub">업로드 자료에서 확인되는 주요 특징</p><div class="insights">
+ <div class="insight"><b>이용자수 최다</b><p>A0001 기관이 100명으로 가장 많습니다.</p></div>
+ <div class="insight"><b>이용자수 최소</b><p>A0060 기관이 16명으로 가장 적습니다.</p></div>
+ <div class="insight"><b>만족도 최고</b><p>A0040 기관이 4.9점으로 가장 높습니다.</p></div>
+ <div class="insight"><b>만족도 최저</b><p>A0024 기관이 3.3점으로 가장 낮습니다.</p></div>
+ <div class="insight"><b>이용자수-일평균이용</b><p>상관계수 r=0.957으로 강한 양의 상관관계가 관찰됩니다.</p></div>
+ <div class="insight"><b>만족도와 이용 규모</b><p>만족도와 이용자수의 상관계수는 r=-0.010으로 뚜렷한 선형 관계가 확인되지 않습니다.</p></div>
+ </div></div>
+</section>
+<section class="card">
+ <div class="table-head"><div><h2 class="section-title">기관별 상세 데이터</h2><p class="section-sub" style="margin:4px 0 0">검색 및 열 제목 클릭으로 정렬할 수 있습니다.</p></div><input id="search" placeholder="기관코드 검색..." oninput="renderTable()"></div>
+ <div class="table-scroll"><table><thead><tr><th onclick="sortBy('code')">기관코드 ↕</th><th onclick="sortBy('month')">기준월 ↕</th><th onclick="sortBy('users')">이용자수 ↕</th><th onclick="sortBy('daily')">일평균이용 ↕</th><th onclick="sortBy('satisfaction')">만족도 ↕</th></tr></thead><tbody id="tbody"></tbody></table></div>
+ <div id="rowCount" class="muted" style="font-size:11px;margin-top:10px"></div>
+</section>
+<footer>본 대시보드는 업로드된 2025-01.csv 파일의 61개 행을 기준으로 생성되었습니다. 결측값은 통계 계산에서 제외했습니다.</footer>
+</main>
+<script>
+const DATA=[{"code": "A0054", "month": "2025-01", "users": 42.0, "daily": 29.8, "satisfaction": 3.6}, {"code": "A0018", "month": "2025-01", "users": 41.0, "daily": 26.2, "satisfaction": 4.0}, {"code": "A0003", "month": "2025-01", "users": 65.0, "daily": 45.6, "satisfaction": 3.6}, {"code": "A0032", "month": "2025-01", "users": 34.0, "daily": 25.2, "satisfaction": 4.4}, {"code": "A0025", "month": "2025-01", "users": 32.0, "daily": 21.4, "satisfaction": 3.9}, {"code": "A0033", "month": "2025-01", "users": 42.0, "daily": 35.1, "satisfaction": 4.0}, {"code": "A0007", "month": "2025-01", "users": 91.0, "daily": 55.7, "satisfaction": 4.0}, {"code": "A0024", "month": "2025-01", "users": 20.0, "daily": 12.3, "satisfaction": 3.3}, {"code": "A0022", "month": "2025-01", "users": 43.0, "daily": 27.2, "satisfaction": 4.5}, {"code": "A0028", "month": "2025-01", "users": 83.0, "daily": 58.0, "satisfaction": 4.5}, {"code": "A0050", "month": "2025-01", "users": 61.0, "daily": 45.9, "satisfaction": 4.8}, {"code": "A0059", "month": "2025-01", "users": 88.0, "daily": 56.5, "satisfaction": 3.5}, {"code": "A0040", "month": "2025-01", "users": 33.0, "daily": 26.5, "satisfaction": 4.9}, {"code": "A0015", "month": "2025-01", "users": 86.0, "daily": 60.2, "satisfaction": 3.4}, {"code": "A0014", "month": "2025-01", "users": 62.0, "daily": 51.6, "satisfaction": 4.7}, {"code": "A0006", "month": "2025-01", "users": 17.0, "daily": 9.9, "satisfaction": 3.7}, {"code": "A0021", "month": "2025-01", "users": 83.0, "daily": 68.1, "satisfaction": 3.9}, {"code": "A0039", "month": "2025-01", "users": 88.0, "daily": 61.2, "satisfaction": 4.1}, {"code": "A0041", "month": "2025-01", "users": 93.0, "daily": 54.7, "satisfaction": 4.8}, {"code": "A0002", "month": "2025-01", "users": 37.0, "daily": 20.8, "satisfaction": 4.5}, {"code": "A0009", "month": "2025-01", "users": 40.0, "daily": 29.2, "satisfaction": 3.7}, {"code": "A0010", "month": "2025-01", "users": 45.0, "daily": 30.0, "satisfaction": 4.8}, {"code": "A0048", "month": "2025-01", "users": 57.0, "daily": 39.3, "satisfaction": 3.6}, {"code": "A0026", "month": "2025-01", "users": 63.0, "daily": 39.4, "satisfaction": 4.5}, {"code": "A0055", "month": "2025-01", "users": 29.0, "daily": 21.2, "satisfaction": 4.8}, {"code": "A0043", "month": "2025-01", "users": 30.0, "daily": 25.2, "satisfaction": 4.0}, {"code": "A0046", "month": "2025-01", "users": 29.0, "daily": 20.0, "satisfaction": 4.2}, {"code": "A0017", "month": "2025-01", "users": null, "daily": 11.5, "satisfaction": 4.1}, {"code": "A0051", "month": "2025-01", "users": 42.0, "daily": 29.8, "satisfaction": 3.4}, {"code": "A0004", "month": "2025-01", "users": 58.0, "daily": 36.2, "satisfaction": 4.4}, {"code": "A0042", "month": "2025-01", "users": 48.0, "daily": 29.7, "satisfaction": 3.5}, {"code": "A0027", "month": "2025-01", "users": 76.0, "daily": 43.6, "satisfaction": 4.3}, {"code": "A0029", "month": "2025-01", "users": 83.0, "daily": 57.8, "satisfaction": null}, {"code": "A0052", "month": "2025-01", "users": 56.0, "daily": 42.3, "satisfaction": 3.3}, {"code": "A0001", "month": "2025-01", "users": 100.0, "daily": 77.8, "satisfaction": 4.6}, {"code": "A0005", "month": "2025-01", "users": 57.0, "daily": 34.9, "satisfaction": 4.8}, {"code": "A0035", "month": "2025-01", "users": 23.0, "daily": 17.6, "satisfaction": 4.6}, {"code": "A0060", "month": "2025-01", "users": 16.0, "daily": 11.3, "satisfaction": 4.4}, {"code": "A0019", "month": "2025-01", "users": 55.0, "daily": 46.5, "satisfaction": 4.6}, {"code": "A0036", "month": "2025-01", "users": 77.0, "daily": 53.8, "satisfaction": 3.9}, {"code": "A0056", "month": "2025-01", "users": 84.0, "daily": 70.8, "satisfaction": 3.6}, {"code": "A0047", "month": "2025-01", "users": 80.0, "daily": 49.0, "satisfaction": 3.3}, {"code": "A0020", "month": "2025-01", "users": 27.0, "daily": 20.1, "satisfaction": 3.6}, {"code": "A0011", "month": "2025-01", "users": 37.0, "daily": 23.5, "satisfaction": 4.8}, {"code": "A0023", "month": "2025-01", "users": 32.0, "daily": 19.7, "satisfaction": 3.5}, {"code": "A0016", "month": "2025-01", "users": 70.0, "daily": 55.0, "satisfaction": 4.3}, {"code": "A0037", "month": "2025-01", "users": 69.0, "daily": 53.5, "satisfaction": 4.5}, {"code": "A0053", "month": "2025-01", "users": 45.0, "daily": 35.4, "satisfaction": 4.5}, {"code": "A0038", "month": "2025-01", "users": 63.0, "daily": 50.1, "satisfaction": 3.8}, {"code": "A0012", "month": "2025-01", "users": 66.0, "daily": 49.4, "satisfaction": 4.4}, {"code": "A0045", "month": "2025-01", "users": null, "daily": 34.5, "satisfaction": 4.0}, {"code": "A0034", "month": "2025-01", "users": null, "daily": 20.7, "satisfaction": 4.7}, {"code": "A0057", "month": "2025-01", "users": 60.0, "daily": 38.6, "satisfaction": 4.3}, {"code": "A0013", "month": "2025-01", "users": 72.0, "daily": 51.8, "satisfaction": 3.9}, {"code": "A0030", "month": "2025-01", "users": 48.0, "daily": 37.4, "satisfaction": 4.5}, {"code": "A9999", "month": "2025-01", "users": 27.0, "daily": 20.0, "satisfaction": 4.0}, {"code": "A0058", "month": "2025-01", "users": 55.0, "daily": 46.1, "satisfaction": 4.5}, {"code": "A0049", "month": "2025-01", "users": 29.0, "daily": 23.1, "satisfaction": 4.1}, {"code": "A0008", "month": "2025-01", "users": 44.0, "daily": 24.3, "satisfaction": 4.2}, {"code": "A0031", "month": "2025-01", "users": 48.0, "daily": 35.1, "satisfaction": 4.2}, {"code": "A0044", "month": "2025-01", "users": 30.0, "daily": 17.2, "satisfaction": 3.9}];
+let sortKey='code', sortAsc=true;
+const fmt=(v,d=1)=>v===null?'—':Number(v).toFixed(d);
+function renderTable(){
+ const q=document.getElementById('search').value.trim().toUpperCase();
+ let rows=DATA.filter(x=>x.code.toUpperCase().includes(q));
+ rows.sort((a,b)=>{let x=a[sortKey],y=b[sortKey]; if(x===null)return 1;if(y===null)return -1;return (x>y?1:x<y?-1:0)*(sortAsc?1:-1)});
+ document.getElementById('tbody').innerHTML=rows.map(r=>`<tr><td><b>${r.code}</b></td><td>${r.month}</td><td>${fmt(r.users,0)}</td><td>${fmt(r.daily,1)}</td><td>${fmt(r.satisfaction,1)}</td></tr>`).join('');
+ document.getElementById('rowCount').textContent=`${rows.length}개 기관 표시 / 전체 ${DATA.length}개`;
+}
+function sortBy(k){if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=true}renderTable()}
+function downloadCSV(){
+ const head=['기관코드','기준월','이용자수','일평균이용','만족도'];
+ const lines=[head.join(','),...DATA.map(r=>[r.code,r.month,r.users??'',r.daily??'',r.satisfaction??''].join(','))];
+ const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='기관별_분석데이터.csv';a.click();URL.revokeObjectURL(a.href);
+}
+function setupCanvas(id){const c=document.getElementById(id),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);return {c,ctx,w,h}}
+function drawTop(){
+ const {ctx,w,h}=setupCanvas('topChart'), rows=DATA.filter(x=>x.users!==null).sort((a,b)=>b.users-a.users).slice(0,10);
+ const left=58,right=15,top=8,bottom=20,plotW=w-left-right,step=(h-top-bottom)/rows.length,max=Math.ceil(Math.max(...rows.map(x=>x.users))/10)*10;
+ ctx.font='11px system-ui';rows.forEach((r,i)=>{let y=top+i*step+step*.2,bh=step*.58,bw=plotW*r.users/max;ctx.fillStyle='#edf1f8';ctx.fillRect(left,y,plotW,bh);ctx.fillStyle='#3568d4';ctx.fillRect(left,y,bw,bh);ctx.fillStyle='#536078';ctx.textAlign='right';ctx.fillText(r.code,left-9,y+bh*.8);ctx.textAlign='left';ctx.fillStyle='#24324a';ctx.fillText(r.users,left+bw+5,y+bh*.8)});
+}
+function drawSat(){
+ const {ctx,w,h}=setupCanvas('satChart'), vals=DATA.filter(x=>x.satisfaction!==null).map(x=>x.satisfaction);
+ const bins=[{l:'3.0–3.4',n:0},{l:'3.5–3.9',n:0},{l:'4.0–4.4',n:0},{l:'4.5–4.9',n:0}];vals.forEach(v=>{let i=Math.min(3,Math.floor((v-3)/.5));bins[Math.max(0,i)].n++});
+ const left=35,right=12,top=16,bottom=38,ph=h-top-bottom,pw=w-left-right,max=Math.max(...bins.map(b=>b.n))+2;
+ ctx.font='11px system-ui';ctx.strokeStyle='#e8edf4';ctx.fillStyle='#7b8798';for(let i=0;i<=4;i++){let y=top+ph*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(Math.round(max*(1-i/4)),left-7,y+4)}
+ const gap=14,bw=(pw-gap*3)/4;bins.forEach((b,i)=>{let x=left+i*(bw+gap),bh=ph*b.n/max;ctx.fillStyle='#159b8b';ctx.fillRect(x,top+ph-bh,bw,bh);ctx.fillStyle='#536078';ctx.textAlign='center';ctx.fillText(b.l,x+bw/2,h-13);ctx.fillStyle='#24324a';ctx.fillText(b.n,x+bw/2,top+ph-bh-6)});
+}
+function drawScatter(){
+ const {ctx,w,h}=setupCanvas('scatterChart'),rows=DATA.filter(x=>x.users!==null&&x.daily!==null),maxX=110,maxY=85,left=42,right=15,top=10,bottom=30,pw=w-left-right,ph=h-top-bottom;
+ ctx.font='10px system-ui';ctx.strokeStyle='#e8edf4';ctx.fillStyle='#7b8798';
+ for(let i=0;i<=5;i++){let x=left+pw*i/5,y=top+ph-ph*i/5;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+ph);ctx.stroke();ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+pw,y);ctx.stroke();ctx.textAlign='center';ctx.fillText(i*20,x, h-12);ctx.textAlign='right';ctx.fillText((i*20),left-7,y+3)}
+ rows.forEach(r=>{let x=left+pw*r.users/maxX,y=top+ph-ph*r.daily/maxY;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#3568d4';ctx.globalAlpha=.72;ctx.fill();ctx.globalAlpha=1});
+ ctx.fillStyle='#536078';ctx.textAlign='center';ctx.fillText('이용자수',left+pw/2,h-1);ctx.save();ctx.translate(11,top+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('일평균이용',0,0);ctx.restore();
+}
+function drawAll(){drawTop();drawSat();drawScatter()}
+renderTable();drawAll();window.addEventListener('resize',drawAll);
+</script>
+</body></html>
